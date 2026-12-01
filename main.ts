@@ -1,9 +1,9 @@
 import fs from'node:fs';
 const e=process.env,I=e.MAKEFUN_INPUT_DIR??'/input',O=e.MAKEFUN_OUTPUT_DIR??'/output';
 const E=c=>({e:c}),X=v=>v&&typeof v=='object',fl=Math.floor;
-const G=x=>Number.isFinite(x)?x:E('#NUM!');
-const RX=/\s*(?:(\d+(?:\.\d+)?)|("(?:[^"]|"")*")|(\$?[A-Z]\$?[1-9]\d{0,2}(?::\$?[A-Z]\$?[1-9]\d{0,2})?)|([A-Za-z_][A-Za-z0-9_.]*)|(<>|<=|>=|[-+*/^&=<>%(),]))/y;
-const at=s=>[s.charCodeAt(0)-64,+s.slice(1)];
+const G=x=>isFinite(x)?x:E('#NUM!');
+const RX=/\s*(?:(\d+\.?\d*)|("(?:[^"]|"")*")|(\$?[A-Z]\$?[1-9]\d{0,2}(?::\$?[A-Z]\$?[1-9]\d{0,2})?)|([A-Za-z_][A-Za-z0-9_.]*)|(<>|<=|>=|[-+*/^&=<>%(),]))/y;
+const at=s=>[s.charCodeAt()-64,+s.slice(1)];
 let DP;
 function parse(s){
 const t=[];let m;RX.lastIndex=0;
@@ -36,7 +36,7 @@ let cmp=un;
 for(const o of['^','*/','+-','&','=<><><=>='])cmp=bin(cmp,o);
 return cmp();
 }
-const NT=/^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*(%?)\s*$/;
+const NT=/^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*(%?)\s*$/;
 const N=v=>typeof v==='number'?v:v===null?0:X(v)?v:typeof v==='boolean'?+v:(m=>m?m[2]?+m[1]/100:+m[1]:E('#VALUE!'))(NT.exec(v));
 const T=v=>typeof v==='string'?v:v===null?'':X(v)?v:typeof v==='boolean'?v?'TRUE':'FALSE':''+(+v.toPrecision(15)||0);
 const B=v=>typeof v==='boolean'?v:X(v)?v:v===null?false:typeof v==='number'?v!==0:{TRUE:true,FALSE:false}[v.toUpperCase()]??E('#VALUE!');
@@ -57,11 +57,11 @@ if(!line)continue;
 const[ref,s]=line.split('\t'),q=at(ref),x={ref,c:q[0],r:q[1]};
 if(s[0]==='='){x.a=parse(s.slice(1));x.d=DP;order.push(x);}
 else x.v=s[0]==="'"?s.slice(1):s==='TRUE'?true:s==='FALSE'?false:/^-?\d+(\.\d+)?$/.test(s)?+s:s;
-cells[x.r*32+x.c]=x;
+cells[x.r<<5|x.c]=x;
 }
 for(const x of order){
 const s=new Set();
-for(const p of x.d){const y=cells[p[1]*32+p[0]];if(y&&y.a)s.add(y);}
+for(const p of x.d){const y=cells[p[1]<<5|p[0]];if(y&&y.a)s.add(y);}
 x.g=[...s];
 }
 const circ=new Set();
@@ -74,7 +74,7 @@ for(const z of y.g)if(!seen.has(z)){seen.add(z);st.push(z);}
 }
 }
 const val=(c,r)=>{
-const x=cells[r*32+c];
+const x=cells[r<<5|c];
 if(!x)return null;
 if(!x.a)return x.v;
 if(circ.has(x))return E('#CIRC!');
